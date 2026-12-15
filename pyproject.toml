@@ -5,13 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mic3-waviks-2.9"
 version = "0.1.0"
-description = "MIC Hackathon 3 — 2.9 Laser Heating in TEM (Waviks)"
+description = "MIC Hackathon 3 — 2.9 Laser Heating in a TEM (Waviks)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
   "numpy>=1.26",
   "scipy>=1.11",
   "matplotlib>=3.8",
+  "pandas>=2.2",
+  "imageio[ffmpeg]>=2.34",
 ]
 
 [project.optional-dependencies]
@@ -21,3 +23,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["data", "runs", "results", "mlruns", ".venv", ".git"]
