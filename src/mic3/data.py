@@ -1,9 +1,11 @@
-"""Shared dataset path resolution across laptop, Google Colab, labcl, and Arrhenius."""
+"""Shared dataset & starter-CSV resolution across laptop, Google Colab, labcl, and fresh clones."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
+
+BUNDLED_STARTER_DIR = Path(__file__).resolve().parent / "starter_data"
 
 
 def resolve_data_dir(default_subdir: str = "data") -> Path:
@@ -31,3 +33,27 @@ def resolve_data_dir(default_subdir: str = "data") -> Path:
 
     cwd_candidate.mkdir(parents=True, exist_ok=True)
     return cwd_candidate.resolve()
+
+
+def resolve_starter_file(filename: str, data_dir: Path | str | None = None) -> Path:
+    """Resolve a starter-kit CSV, preferring <data_dir>/starter/ and falling back to bundled data.
+
+    Ensures fresh git clones or empty ``--data-dir`` invocations never fail on missing starter CSVs.
+    """
+    if data_dir is not None:
+        candidate = Path(data_dir) / "starter" / filename
+        if candidate.exists():
+            return candidate.resolve()
+
+    default_dir = resolve_data_dir()
+    candidate = default_dir / "starter" / filename
+    if candidate.exists():
+        return candidate.resolve()
+
+    bundled = BUNDLED_STARTER_DIR / filename
+    if bundled.exists():
+        return bundled.resolve()
+
+    raise FileNotFoundError(
+        f"Starter file '{filename}' not found in '{candidate.parent}' or bundled '{BUNDLED_STARTER_DIR}'."
+    )
