@@ -11,15 +11,17 @@
 
 ---
 
-## Key Quantitative Results (Starting from 298 K)
+## Key Quantitative Results (Starting from 298 K, Fixed-Composition First Pass)
 
-| Case | Nominal $T(0)$ | MC Median `[10–90%]` | Film Drop $\Delta T_{\mathrm{film}} = T(0) - T(R^-)$ | Contact Jump $\Delta T_{\mathrm{contact}} = T(R^-) - T(R^+)$ |
-|---|---:|---:|---:|---:|
-| **S1** Graphene (`9.2 mW`, `10 ms`) | 407.7 K | **404 K** `[381–425]` | **9.7 K** `[5.7–16.6]` | **1.1 K** `[0.8–1.6]` |
-| **S2** $\mathrm{MoSe}_2$ (`9.2 mW`, `10 ms`) | 532.9 K | **548 K** `[514–594]` | **71.2 K** `[43.9–99.8]` | **27.6 K** `[15.4–49.5]` |
-| **S2** $\mathrm{MoSe}_2$ (`9.2 mW`, `300 µs`) | 462.5 K | **482 K** `[448–533]` | **64.2 K** `[39.6–93.8]` | **26.4 K** `[14.5–47.3]` |
-| **Paired (`10 ms − 300 µs`, 80/80 > 0)** | **−70.4 K** | **−64.4 K** `[48.7–76.8]` | **−6.2 K** `[3.4–9.4]` | **−1.3 K** `[0.8–2.4]` |
+| Case | Nominal $T(0)$ | MC Median `[10–90%]` | % of CW Steady State | End $dT/dt$ | Dwell $\ge 450\;\text{K}$ | Film Drop $\Delta T_{\mathrm{film}}$ | Contact Jump $\Delta T_{\mathrm{contact}}$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **S1** Graphene (`9.2 mW`, `10 ms`) | 407.7 K | **404 K** `[381–425]` | **94.5%** *(414 K)* | 1.0 K/ms | 0 µs | **9.7 K** `[5.7–16.6]` | **1.1 K** `[0.8–1.6]` |
+| **S2** $\mathrm{MoSe}_2$ (`9.2 mW`, `10 ms`) | 532.9 K | **548 K** `[514–594]` | **94.8%** *(546 K)* | 1.8 K/ms | 9.83 ms | **71.2 K** `[43.9–99.8]` | **27.6 K** `[15.4–49.5]` |
+| **S2** $\mathrm{MoSe}_2$ (`9.2 mW`, `300 µs`) | 462.5 K | **482 K** `[448–533]` | **66.4%** *(546 K)* | **70.4 K/ms** | **139 µs** | **64.2 K** `[39.6–93.8]` | **26.4 K** `[14.5–47.3]` |
+| **Paired (`10 ms − 300 µs`, 80/80 > 0)** | **−70.4 K** | **−64.4 K** `[48.7–76.8]` | — | — | **~70× shorter** | **−6.2 K** `[3.4–9.4]` | **−1.3 K** `[0.8–2.4]` |
 
+- **Does temperature level off?** At `10 ms`, both substrates reach **~95% of CW steady state** (`dT/dt < 2 K/ms`). At `300 µs`, the film is still actively heating at **`70 K/ms`** (`66%` of CW steady state) and spends **~70× less time above `450 K`** (`139 µs` vs. `9.83 ms`), while the in-hole profile already equilibrated in `< 1 µs` — directly testing whether crystallization initiates *while heating* before full grid equilibrium.
+- **Fixed-composition first pass & selenium loss (Liu et al., *ACS Nano* 2021, 15, 8638–8652):** Following the published protocol—where Se loss was measured after pulse batches and drives nonstoichiometric intermediates via Ostwald's law of stages—our thermal model holds composition fixed and treats cumulative Se loss (alongside bare $\mathrm{MoSe}_2$ crystallinity at `0 mW`) as a key confounder in staircase movies `S1`/`S2`, reinforcing single-pulse fresh-hole controls.
 - **Mandatory Checks:** Zero-power baseline executes the full production PDE with **`0.00e+00 K`** drift. CW EELS bare-$\mathrm{MoSe}_2$ calibration (`figure-s10-cw-mose2-eels.csv`, 77 K mount) matches **`16.65 K/mW`** (published `~17 K/mW`) with model slope **`16.68 K/mW`** (`RMSE = 23.5 K`, leave-one-power-out CV `RMSE = 31.0 K`).
 - **Numerical Rigor:** Production analytical isothermal-rim disk error `0.021%`, mesh convergence `50/110 → 200/440` `< 0.02 K`, time-step convergence `< 0.10 K`, integrated energy balance error `5.9e-15`.
 

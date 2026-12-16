@@ -39,6 +39,19 @@ Nominal deterministic values and 80-draw constrained Monte Carlo medians `[10–
 | S2 $\mathrm{MoSe}_2$ (9.2 mW, 10 ms) | 532.9 | **548** [514–594] | 545.6 | 478.2 / 460.5 | **71.2** [43.9–99.8] | **27.6** [15.4–49.5] |
 | S2 $\mathrm{MoSe}_2$ (9.2 mW, 300 $\mu$s) | 462.5 | **482** [448–533] | 469.7 | 413.4 / 396.7 | **64.2** [39.6–93.8] | **26.4** [14.5–47.3] |
 
+### Thermal Leveling-Off & Time-at-Temperature (`9.2 mW`, Fixed-Composition First Pass)
+
+Comparing each pulse against the modeled CW steady state directly answers whether temperature levels off during a single shot and how long the film spends at elevated temperature:
+
+| Case (`9.2 mW`) | Nominal $T(0)$ (K) | % of CW Steady State | End-of-Pulse $dT/dt$ (K/ms) | Dwell $\ge 400\,\mathrm{K}$ | Dwell $\ge 450\,\mathrm{K}$ |
+|---|---:|---:|---:|---:|---:|
+| S1 Graphene (`10 ms`) | 407.7 | **94.5%** *(of 414.1 K)* | 1.0 | 5128 $\mu$s | 0 $\mu$s |
+| S2 $\mathrm{MoSe}_2$ (`10 ms`) | 532.9 | **94.8%** *(of 545.6 K)* | 1.8 | 10036 $\mu$s | 9829 $\mu$s |
+| S2 $\mathrm{MoSe}_2$ (`300 us`) | 462.5 | **66.4%** *(of 545.6 K)* | **70.4** | 286 $\mu$s | **138 $\mu$s** |
+
+- **Key insight:** At `10 ms`, both substrates nearly level off (`~95%` of CW steady state, $dT/dt < 2\,\mathrm{K/ms}$). At `300 us`, the center reaches only `~66%` of CW steady state and is still climbing at `~70 K/ms` at shutoff while cutting dwell above `450 K` by **~70×** (`9.83 ms -> 139 us`) — directly testing whether crystallization begins *while the film is still heating* rather than requiring full grid equilibrium.
+- **Fixed-composition first pass & selenium loss (Liu et al., *ACS Nano* 2021, 15, 8638–8652):** Following the experimental record—where Se loss was measured after batches of pulses and drives transient nonstoichiometric $\mathrm{WSe}_x$ intermediates via Ostwald's law of stages—our first-pass thermal model holds film optical and thermal composition fixed. Progressive Se depletion across prior pulses is a second physical confounder when interpreting step-to-step changes in the cumulative staircase movies (`S1`, `S2`), further motivating single-pulse exposures on fresh holes.
+
 ### Calibration-Transfer Stress Test (`±20%` on Transferred `c_cal`)
 
 | Perturbation | S1 Graphene 10 ms (K) | S2 $\mathrm{MoSe}_2$ 10 ms (K) | S2 $\mathrm{MoSe}_2$ 300 $\mu$s (K) |
@@ -73,5 +86,5 @@ Because solid-state crystallization barriers ($E_a$) and substrate-dependent kin
 ## 6. Recommended Follow-Up Experiment & Decisive Measurement
 - **Recommendation:** **Test `300 us` at `9.2 mW` on $\mathrm{MoSe}_2$ as a controlled early-transformation experiment on fresh, matched suspended holes with identical exposure history.**
   - Randomize independent fresh holes across four arms with matched electron dose: **(1) Sham control (`0 mW`)**, **(2) Short pulse (`9.2 mW`, `300 us`)**, **(3) Intermediate pulse (`9.2 mW`, `1 ms`)**, and **(4) Published-width control (`9.2 mW`, `10 ms`)**.
-- **One decisive measurement that could change this recommendation:** **Measure the change in newly ordered precursor area within registered pre- and post-exposure central-hole TEM images using a precursor-specific structural criterion (e.g., W-specific Z-contrast / dark-field / moiré / layered-edge signature separated from bare $\mathrm{MoSe}_2$ periodicity) under blinded analysis.**
+- **One decisive measurement that could change this recommendation:** **Measure the change in newly ordered precursor area within registered pre- and post-exposure central-hole TEM images using a precursor-specific structural criterion (e.g., W-specific Z-contrast / dark-field / moiré / layered-edge signature separated from bare $\mathrm{MoSe}_2$ periodicity) under blinded analysis.** (Optionally pair with pre/post EELS or EDS Se:W stoichiometry checks to separate thermal nucleation from single-shot selenium loss.)
   - *Decision rules:* (a) If `300 us` yields reproducible new precursor order above the `0 mW` sham while limiting domain coarsening relative to `10 ms`, adopt short-pulse protocols for early-stage kinetics; (b) if `300 us` is indistinguishable from sham while `10 ms` transforms cleanly, shift focus to intermediate (`1 ms`) pulses or use our operating design map (`fig5`) to step power; (c) if `300 us` and `10 ms` yield comparable transformation, push to `<100 us` pulses.

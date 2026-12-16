@@ -40,8 +40,41 @@ from mic3.thermal import (
     run_oat_sensitivity,
     run_uncertainty_ensemble,
     solve_2d_pde,
+    solve_2d_steady_state_center,
     verify_production_solver_checks,
 )
+
+
+def _compute_equilibration_and_dwell(res, cw_center_k: float) -> dict:
+    """Quantify whether center T levels off vs. CW steady state and high-T dwell durations."""
+    import numpy as np
+
+    t = res.times_s
+    T = res.t_center_k
+    t_end = float(res.t_end_center_k)
+    dt_end = t_end - float(res.t0_k)
+    dt_cw = float(cw_center_k) - float(res.t0_k)
+    frac_cw_pct = 100.0 * dt_end / dt_cw if dt_cw > 0 else 0.0
+
+    dt_steps = np.diff(t)
+    t_mid = 0.5 * (T[:-1] + T[1:])
+    dwell_400_us = float(np.sum(dt_steps[t_mid >= 400.0]) * 1e6)
+    dwell_450_us = float(np.sum(dt_steps[t_mid >= 450.0]) * 1e6)
+
+    pw_s = float(res.pulse_width_us) * 1e-6
+    idx_end = int(np.argmin(np.abs(t - pw_s)))
+    prev = max(0, idx_end - 1)
+    dt_local = max(float(t[idx_end] - t[prev]), 1e-12)
+    end_slope_k_per_ms = float((T[idx_end] - T[prev]) / (dt_local * 1e3))
+
+    return {
+        "t_end_center_k": round(t_end, 2),
+        "cw_steady_state_k": round(float(cw_center_k), 2),
+        "pct_of_cw_steady_state": round(frac_cw_pct, 1),
+        "end_of_pulse_slope_k_per_ms": round(end_slope_k_per_ms, 2),
+        "dwell_ge_400k_us": round(dwell_400_us, 1),
+        "dwell_ge_450k_us": round(dwell_450_us, 1),
+    }
 
 
 def _mlflow_post(base_url: str, endpoint: str, payload: dict) -> dict | None:
@@ -196,6 +229,19 @@ def write_markdown_report(summary: dict, out_path: Path) -> Path:
         f"| S2 $\\mathrm{{MoSe}}_2$ (9.2 mW, 10 ms) | {c_s2_10['t_end_center_k']:.1f} | **{m_s2_10['t_end_center_k']['p50']:.0f}** [{m_s2_10['t_end_center_k']['p10']:.0f}–{m_s2_10['t_end_center_k']['p90']:.0f}] | {c_s2_10['t_end_0d_k']:.1f} | {c_s2_10['t_end_film_edge_k']:.1f} / {c_s2_10['t_end_support_rim_k']:.1f} | **{m_s2_10['delta_t_film_k']['p50']:.1f}** [{m_s2_10['delta_t_film_k']['p10']:.1f}–{m_s2_10['delta_t_film_k']['p90']:.1f}] | **{m_s2_10['delta_t_contact_k']['p50']:.1f}** [{m_s2_10['delta_t_contact_k']['p10']:.1f}–{m_s2_10['delta_t_contact_k']['p90']:.1f}] |",
         f"| S2 $\\mathrm{{MoSe}}_2$ (9.2 mW, 300 $\\mu$s) | {c_s2_300['t_end_center_k']:.1f} | **{m_s2_300['t_end_center_k']['p50']:.0f}** [{m_s2_300['t_end_center_k']['p10']:.0f}–{m_s2_300['t_end_center_k']['p90']:.0f}] | {c_s2_300['t_end_0d_k']:.1f} | {c_s2_300['t_end_film_edge_k']:.1f} / {c_s2_300['t_end_support_rim_k']:.1f} | **{m_s2_300['delta_t_film_k']['p50']:.1f}** [{m_s2_300['delta_t_film_k']['p10']:.1f}–{m_s2_300['delta_t_film_k']['p90']:.1f}] | **{m_s2_300['delta_t_contact_k']['p50']:.1f}** [{m_s2_300['delta_t_contact_k']['p10']:.1f}–{m_s2_300['delta_t_contact_k']['p90']:.1f}] |",
         "",
+        "### Thermal Leveling-Off & Time-at-Temperature (`9.2 mW`, Fixed-Composition First Pass)",
+        "",
+        "Comparing each pulse against the modeled CW steady state directly answers whether temperature levels off during a single shot and how long the film spends at elevated temperature:",
+        "",
+        "| Case (`9.2 mW`) | Nominal $T(0)$ (K) | % of CW Steady State | End-of-Pulse $dT/dt$ (K/ms) | Dwell $\\ge 400\\,\\mathrm{K}$ | Dwell $\\ge 450\\,\\mathrm{K}$ |",
+        "|---|---:|---:|---:|---:|---:|",
+        f"| S1 Graphene (`10 ms`) | {summary['thermal_equilibration_and_dwell']['S1_graphene_9.2mW_10ms']['t_end_center_k']:.1f} | **{summary['thermal_equilibration_and_dwell']['S1_graphene_9.2mW_10ms']['pct_of_cw_steady_state']:.1f}%** *(of {summary['thermal_equilibration_and_dwell']['S1_graphene_9.2mW_10ms']['cw_steady_state_k']:.1f} K)* | {summary['thermal_equilibration_and_dwell']['S1_graphene_9.2mW_10ms']['end_of_pulse_slope_k_per_ms']:.1f} | {summary['thermal_equilibration_and_dwell']['S1_graphene_9.2mW_10ms']['dwell_ge_400k_us']:.0f} $\\mu$s | {summary['thermal_equilibration_and_dwell']['S1_graphene_9.2mW_10ms']['dwell_ge_450k_us']:.0f} $\\mu$s |",
+        f"| S2 $\\mathrm{{MoSe}}_2$ (`10 ms`) | {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_10ms']['t_end_center_k']:.1f} | **{summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_10ms']['pct_of_cw_steady_state']:.1f}%** *(of {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_10ms']['cw_steady_state_k']:.1f} K)* | {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_10ms']['end_of_pulse_slope_k_per_ms']:.1f} | {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_10ms']['dwell_ge_400k_us']:.0f} $\\mu$s | {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_10ms']['dwell_ge_450k_us']:.0f} $\\mu$s |",
+        f"| S2 $\\mathrm{{MoSe}}_2$ (`300 us`) | {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_300us']['t_end_center_k']:.1f} | **{summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_300us']['pct_of_cw_steady_state']:.1f}%** *(of {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_300us']['cw_steady_state_k']:.1f} K)* | **{summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_300us']['end_of_pulse_slope_k_per_ms']:.1f}** | {summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_300us']['dwell_ge_400k_us']:.0f} $\\mu$s | **{summary['thermal_equilibration_and_dwell']['S2_mose2_9.2mW_300us']['dwell_ge_450k_us']:.0f} $\\mu$s** |",
+        "",
+        "- **Key insight:** At `10 ms`, both substrates nearly level off (`~95%` of CW steady state, $dT/dt < 2\\,\\mathrm{K/ms}$). At `300 us`, the center reaches only `~66%` of CW steady state and is still climbing at `~70 K/ms` at shutoff while cutting dwell above `450 K` by **~70×** (`9.83 ms -> 139 us`) — directly testing whether crystallization begins *while the film is still heating* rather than requiring full grid equilibrium.",
+        "- **Fixed-composition first pass & selenium loss (Liu et al., *ACS Nano* 2021, 15, 8638–8652):** Following the experimental record—where Se loss was measured after batches of pulses and drives transient nonstoichiometric $\\mathrm{WSe}_x$ intermediates via Ostwald's law of stages—our first-pass thermal model holds film optical and thermal composition fixed. Progressive Se depletion across prior pulses is a second physical confounder when interpreting step-to-step changes in the cumulative staircase movies (`S1`, `S2`), further motivating single-pulse exposures on fresh holes.",
+        "",
         "### Calibration-Transfer Stress Test (`±20%` on Transferred `c_cal`)",
         "",
         "| Perturbation | S1 Graphene 10 ms (K) | S2 $\\mathrm{MoSe}_2$ 10 ms (K) | S2 $\\mathrm{MoSe}_2$ 300 $\\mu$s (K) |",
@@ -240,7 +286,7 @@ def write_markdown_report(summary: dict, out_path: Path) -> Path:
         "## 6. Recommended Follow-Up Experiment & Decisive Measurement",
         "- **Recommendation:** **Test `300 us` at `9.2 mW` on $\\mathrm{MoSe}_2$ as a controlled early-transformation experiment on fresh, matched suspended holes with identical exposure history.**",
         "  - Randomize independent fresh holes across four arms with matched electron dose: **(1) Sham control (`0 mW`)**, **(2) Short pulse (`9.2 mW`, `300 us`)**, **(3) Intermediate pulse (`9.2 mW`, `1 ms`)**, and **(4) Published-width control (`9.2 mW`, `10 ms`)**.",
-        "- **One decisive measurement that could change this recommendation:** **Measure the change in newly ordered precursor area within registered pre- and post-exposure central-hole TEM images using a precursor-specific structural criterion (e.g., W-specific Z-contrast / dark-field / moiré / layered-edge signature separated from bare $\\mathrm{MoSe}_2$ periodicity) under blinded analysis.**",
+        "- **One decisive measurement that could change this recommendation:** **Measure the change in newly ordered precursor area within registered pre- and post-exposure central-hole TEM images using a precursor-specific structural criterion (e.g., W-specific Z-contrast / dark-field / moiré / layered-edge signature separated from bare $\\mathrm{MoSe}_2$ periodicity) under blinded analysis.** (Optionally pair with pre/post EELS or EDS Se:W stoichiometry checks to separate thermal nucleation from single-shot selenium loss.)",
         "  - *Decision rules:* (a) If `300 us` yields reproducible new precursor order above the `0 mW` sham while limiting domain coarsening relative to `10 ms`, adopt short-pulse protocols for early-stage kinetics; (b) if `300 us` is indistinguishable from sham while `10 ms` transforms cleanly, shift focus to intermediate (`1 ms`) pulses or use our operating design map (`fig5`) to step power; (c) if `300 us` and `10 ms` yield comparable transformation, push to `<100 us` pulses.",
         "",
     ])
@@ -283,6 +329,15 @@ def run_full_pipeline(
     res_s1 = solve_2d_pde("graphene", 9.2, 10000.0, 298.0, True, geom, mat_cal, t_end_s=30e-3, case_name="S1_graphene_9.2mW_10ms")
     res_s2_10 = solve_2d_pde("MoSe2", 9.2, 10000.0, 298.0, True, geom, mat_cal, t_end_s=30e-3, case_name="S2_mose2_9.2mW_10ms")
     res_s2_300 = solve_2d_pde("MoSe2", 9.2, 300.0, 298.0, True, geom, mat_cal, t_end_s=30e-3, case_name="S2_mose2_9.2mW_300us")
+
+    # CW steady-state reference & high-T dwell durations (answers whether temperature levels off)
+    cw_gr_k = solve_2d_steady_state_center("graphene", 9.2, 298.0, True, geom, mat_cal)
+    cw_mose2_k = solve_2d_steady_state_center("MoSe2", 9.2, 298.0, True, geom, mat_cal)
+    equilibration_and_dwell = {
+        res_s1.case_name: _compute_equilibration_and_dwell(res_s1, cw_gr_k),
+        res_s2_10.case_name: _compute_equilibration_and_dwell(res_s2_10, cw_mose2_k),
+        res_s2_300.case_name: _compute_equilibration_and_dwell(res_s2_300, cw_mose2_k),
+    }
 
     # Production solver numerical checks, ablations, beam-offset, calibration-transfer stress test
     validation = verify_production_solver_checks(mat_cal, geom)
@@ -343,6 +398,7 @@ def run_full_pipeline(
             res_s2_10.case_name: result_to_summary_dict(res_s2_10),
             res_s2_300.case_name: result_to_summary_dict(res_s2_300),
         },
+        "thermal_equilibration_and_dwell": equilibration_and_dwell,
         "marginal_uncertainty_10_90": marg_compact,
         "paired_pulse_width_effect": paired_compact,
         "oat_sensitivity_s2_300us": oat_rows,
