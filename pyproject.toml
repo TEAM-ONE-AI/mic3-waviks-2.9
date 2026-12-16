@@ -29,4 +29,4 @@ mic3 = ["starter_data/*.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["data", "runs", "results", "mlruns", ".venv", ".git"]
+norecursedirs = ["data", "results", ".venv", ".git"]

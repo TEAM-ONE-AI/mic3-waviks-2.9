@@ -1,18 +1,12 @@
-BACKEND ?= local
-PY ?= uv run python
-export MLFLOW_EXPERIMENT_NAME ?= mic3-waviks-2.9
-export MLFLOW_TRACKING_URI ?= http://127.0.0.1:5000
+PY ?= python
 
-.PHONY: test eval run sync-reqs
+.PHONY: test run report
 
 test:
-	uv run pytest -q
-
-eval:
-	$(PY) -m mic3.evals.run --output results/eval_summary.json
+	pytest -q
 
 run:
-	@echo "Dispatching waviks-2.9 with BACKEND=$(BACKEND) MLFLOW_EXPERIMENT_NAME=$(MLFLOW_EXPERIMENT_NAME)"
+	$(PY) -m mic3.cli --download-movies
 
-sync-reqs:
-	uv export --no-hashes --no-dev -o requirements.txt
+report:
+	cd report && pdflatex -interaction=nonstopmode summary.tex && pdflatex -interaction=nonstopmode summary.tex

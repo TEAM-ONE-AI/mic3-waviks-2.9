@@ -1,5 +1,6 @@
 {
   "challenge": "2.9 Laser Heating in a TEM (Waviks, Inc.)",
+  "team": "TEAM ONE",
   "config": {
     "n_samples": 80,
     "seed": 42,

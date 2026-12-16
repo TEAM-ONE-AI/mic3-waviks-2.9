@@ -1,0 +1,170 @@
+\documentclass[9pt,twocolumn]{article}
+
+\usepackage[margin=0.50in,top=0.46in,bottom=0.46in]{geometry}
+\usepackage{mathpazo}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[font=footnotesize,labelfont=bf,skip=3pt]{caption}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=slate,urlcolor=slate,citecolor=slate]{hyperref}
+
+% Restrained Goodfire-inspired warm-paper editorial palette
+\definecolor{ink}{HTML}{26343B}
+\definecolor{muted}{HTML}{5F676E}
+\definecolor{terra}{HTML}{BF5733}
+\definecolor{slate}{HTML}{2F718E}
+\definecolor{paper}{HTML}{F6F5F1}
+
+\setlength{\columnsep}{0.24in}
+\setlength{\parskip}{2.2pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\dbltopfraction}{0.88}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\pagestyle{empty}
+
+% Compact, crisp sans-serif section headings (auto-numbered cleanly)
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-6pt \@plus -2pt \@minus -1pt}%
+  {2.5pt \@plus 1pt}%
+  {\sffamily\bfseries\normalsize\color{ink}}}
+\makeatother
+
+\begin{document}
+\color{ink}
+
+% ---------- Full-width Editorial Header Banner ----------
+\twocolumn[{%
+\vspace{-4pt}
+{\sffamily\scriptsize\bfseries\color{muted} MIC HACKATHON 3 \ $\cdot$ \ CHALLENGE 2.9 (WAVIKS, INC.) \hfill TEAM ONE}\\[2pt]
+{\LARGE\bfseries How Does Pulse Width Change Laser Heating in a TEM?}\\[3pt]
+{\sffamily\small\color{muted} Nonlinear 2D Radial Heat Transfer, EELS Calibration, Paired Uncertainty, and Registered TEM Controls \hfill \href{https://github.com/edudc/mic3-waviks-2.9}{github.com/edudc/mic3-waviks-2.9}}
+\vspace{4pt}
+{\color{terra}\hrule height 1.1pt}
+\vspace{6pt}
+
+% Executive takeaway callout box
+\noindent\colorbox{paper}{%
+\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+\vspace{2pt}
+\textbf{\sffamily\small\color{slate} Summary Verdict:}
+\small Yes---testing a \textbf{33$\times$ shorter pulse} (300\,$\mu$s vs.\ published 10\,ms at 9.2\,mW on $\mathrm{MoSe_2}$) is scientifically worthwhile.
+In our EELS-calibrated 2D radial thermal model, shortening the pulse 33-fold \textbf{retains 74\%} (69--81\%, 10--90\% paired MC) of the peak temperature rise while \textbf{cooling the supporting $\mathrm{SiN}_x$ frame by 56\,K} and \textbf{cutting dwell time above 450\,K by $\sim$70$\times$}.
+Whereas 10\,ms nearly levels off (\textbf{95\%} of CW steady state), 300\,$\mu$s terminates at \textbf{66\%} of CW while still climbing at \textbf{70\,K/ms}---creating a clean experiment to test whether crystallization initiates \emph{while the film is still heating}.
+\vspace{2pt}
+}}
+\vspace{7pt}
+}]
+
+% ---------- 1. THE PROBLEM & PHYSICAL INTUITION ----------
+\section{The Problem: Two Competing Thermal Clocks}
+In \emph{in situ} TEM laser crystallization (Liu et al., \emph{ACS Nano} 2021, 15, 8638--8652), an amorphous tungsten selenide ($a\text{-WSe}_x$) precursor sits on an atomically thin monolayer of graphene (Movie~S1) or $\mathrm{MoSe_2}$ (Movie~S2), suspended over $2.5\,\mu\mathrm{m}$ holes in a $200\,\mathrm{nm}$ porous $\mathrm{SiN}_x$ membrane ($4.5\,\mu\mathrm{m}$ pitch, $500\times 500\,\mu\mathrm{m}$ window, $40^\circ$ tilt).
+The published protocol used 10\,ms pulses of a $785\,\mathrm{nm}$ elliptical Gaussian laser ($5.2\times 3.7\,\mu\mathrm{m}$ $1/e^2$ radii) centered on the imaging hole at 9.2\,mW.
+Waviks asks: \emph{if we shorten the pulse 33-fold to 300\,$\mu$s at 9.2\,mW on $\mathrm{MoSe_2}$, how hot does the film get, for how long, does temperature level off, and is it worth testing?}
+
+The answer is non-intuitive because \textbf{two thermal clocks run simultaneously}.
+Because the laser spot is wider than the $2.5\,\mu\mathrm{m}$ hole, only \textbf{15.0\%} of incident power falls inside the suspended hole while \textbf{85.0\%} heats the surrounding $\mathrm{SiN}_x$ grid.
+Inside the hole, the atom-thin film equilibrates in fractions of a microsecond ($\tau_{\mathrm{hole}}\approx 0.03\,\mu\mathrm{s}$).
+Outside the hole, heat diffuses radially through the thicker $\mathrm{SiN}_x$ membrane over milliseconds ($\tau_{\mathrm{SiNx}}\sim 2\text{--}10\,\mathrm{ms}$).
+A 300\,$\mu$s pulse therefore gives the suspended film ample time to establish its internal temperature profile, while starving the surrounding $\mathrm{SiN}_x$ frame of millisecond-scale heating.
+
+% ---------- 2. MODELING, CALIBRATION & VERIFICATION ----------
+\section{Physics Model, Calibration \& Verification}
+We coupled a matched 0D lumped heat-balance model ($C\,\mathrm{d}\Delta T/\mathrm{d}t = P_{\mathrm{abs}} - G\,\Delta T$) with a \textbf{nonlinear 2D axisymmetric finite-volume PDE} ($r\in[0,250\,\mu\mathrm{m}]$):
+\begin{equation*}
+C_s(r)\frac{\partial T}{\partial t} = \frac{1}{r}\frac{\partial}{\partial r}\!\left(r\,\kappa(T)\,h\,\frac{\partial T}{\partial r}\right) + q_{\mathrm{abs}}(r,t) - q_{\mathrm{rad}}(T).
+\end{equation*}
+The solver includes exact azimuthally averaged elliptical Gaussian irradiance ($I_0$-stabilized), Beer--Lambert absorptances (2.3\% graphene, 5--7\% $\mathrm{MoSe_2}$, 5\% $a\text{-WSe}_x$, 0.02\% $\mathrm{SiN}_x$), temperature-dependent thermal conductivity $\kappa(T)$ grounded in literature provenance (Zhang et al.\ 2015; Cai et al.\ 2010; Ftouni et al.\ 2015), Maxwell--Eucken porous $\mathrm{SiN}_x$ conductance, explicit rim interfacial contact resistance $R_{\mathrm{contact}}(G_{\mathrm{int}})$, and two-sided radiation.
+Following Liu et al.---where selenium loss was measured only after batches of pulses---our first-pass model holds film composition fixed and flags cumulative Se loss when interpreting multi-step movies.
+
+\textbf{Mandatory Checks \& Numerical Rigor.}
+\emph{Check~1 (Zero-power baseline):} Running the full production tridiagonal solver at 0\,mW holds 298.00\,K with 0.00\,K drift.
+\emph{Check~2 (CW EELS calibration, Fig.~S10, 77\,K mount, bare $\mathrm{MoSe_2}$):} Inverting Exciton-A shifts via Ross et al.\ (2013) O'Donnell--Chen parameters ($S=1.93$, $\langle\hbar\omega\rangle=11.6\,\mathrm{meV}$) yields \textbf{16.65\,K/mW} (vs.\ published $\sim$17\,K/mW). Fitting one effective CW calibration factor ($c_{\mathrm{cal}}=0.122$, absorbing unmeasured specimen-plane transmission, alignment, absorptance, and support conductance) gives \textbf{16.68\,K/mW} (in-sample $\mathrm{RMSE}=23.5\,\mathrm{K}$; leave-one-power-out CV $\mathrm{RMSE}=31.0\,\mathrm{K}$).
+Because this is a cryogenic CW calibration transferred to room-temperature pulsed heating, we also stress-test transferred $c_{\mathrm{cal}}$ by $\pm 20\%$, shifting nominal S2 300\,$\mu$s from 428\,K to 498\,K.
+Production solver checks confirm \textbf{machine-precision energy conservation ($5.9\times 10^{-15}$)}, analytical isothermal-disk error 0.021\%, mesh convergence 0.020\,K (50/110 $\to$ 200/440 cells), $2\times$ time-step convergence 0.099\,K, and monotonic lateral beam-offset cooling (0 $\to$ 2\,$\mu$m).
+
+% ---------- 3. RESULTS: LEVELING-OFF, PAIRED MC & SPATIAL STRETCH ----------
+\section{Results: Leveling-Off, Uncertainty \& Gradients}
+Table~\ref{tab:results} and Fig.~\ref{fig:hero} summarize nominal predictions and \textbf{80-draw constrained Monte Carlo (MC)} medians [10--90\%] starting from 298\,K.
+
+\textbf{Why paired virtual samples matter.}
+Marginal intervals for $\mathrm{MoSe_2}$ 300\,$\mu$s (448--533\,K) and 10\,ms (514--594\,K) overlap by $\sim$19\,K due to shared uncertainty in $\kappa_{\mathrm{SiNx}}$ and $A_{\mathrm{WSe}_x}$.
+However, pairing identical virtual specimens across both pulse widths cancels shared uncertainty: 300\,$\mu$s is cooler in \textbf{80/80 draws}, lowering center temperature by \textbf{64.4\,K} ([48.7--76.8]) and support-rim temperature by \textbf{56.5\,K} ([40.9--69.7]), while retaining \textbf{74.2\%} ([68.7--80.9\%]) of the peak rise.
+
+\textbf{Does temperature level off?}
+At 10\,ms, both substrates reach \textbf{$\sim$95\% of true CW steady state} ($\mathrm{d}T/\mathrm{d}t<2\,\mathrm{K/ms}$).
+At 300\,$\mu$s, $\mathrm{MoSe_2}$ reaches only \textbf{66.4\%} of CW steady state (462.5\,K vs.\ 545.7\,K) and is still climbing at \textbf{70.4\,K/ms} at turn-off, cutting dwell time $\ge 450\,\mathrm{K}$ by \textbf{$\sim$70$\times$} (9.83\,ms $\to$ 139\,$\mu$s).
+Across exploratory barriers $E_a\in[0.5,1.5]\,\mathrm{eV}$, this reduces the baseline-subtracted Arrhenius dose within $\mathrm{MoSe_2}$ by 200--6000$\times$, whereas cross-substrate dose ratios span 0.37--39.6$\times$ at 1\,eV and cannot establish kinetic equivalence.
+
+\textbf{Spatial stretch goal (film vs.\ rim contact).}
+Extrapolating $T(R^-)$ strictly inside the suspended hole separates the true in-film drop \textbf{$\Delta T_{\mathrm{film}}=T(0)-T(R^-)=64.2\,\mathrm{K}$} ([39.6--93.8]) from the rim contact jump \textbf{$\Delta T_{\mathrm{contact}}=T(R^-)-T(R^+)=26.4\,\mathrm{K}$} ([14.5--47.3]).
+Shortening from 10\,ms to 300\,$\mu$s shrinks $\Delta T_{\mathrm{film}}$ by only \textbf{6.2\,K}: short pulses cool the grid without eliminating in-hole gradients, so post-pulse TEM must compare matched radial coordinates (e.g., hole centers). The constrained thermal strain scale is $\sim$0.035\% (order-of-magnitude only; buckling or defocus requires a mechanical plate model with film prestress).
+
+% ---------- Combined Top Block on Page 2 (Table 1 + Figure 1) ----------
+\begin{figure*}[t]
+\centering
+\captionof{table}{\textbf{Mandatory three-case predictions (from 298\,K, fixed-composition first pass) and 80-draw paired Monte Carlo effect.} Separating $T(R^-)$ from $T(R^+)$ isolates the true in-film drop $\Delta T_{\mathrm{film}}$ from the rim contact jump $\Delta T_{\mathrm{contact}}$.}
+\label{tab:results}
+\vspace{2pt}
+{\scriptsize\setlength{\tabcolsep}{4.8pt}%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Case (9.2\,mW from 298\,K)} & \textbf{Nom.\ $T(0)$} & \textbf{MC Med.\ [10--90\%]} & \textbf{\% CW} & \textbf{End $\mathrm{d}T/\mathrm{d}t$} & \textbf{Dwell $\ge$450\,K} & \textbf{$\Delta T_{\mathrm{film}}$ [10--90\%]} & \textbf{$\Delta T_{\mathrm{contact}}$ [10--90\%]} \\
+\midrule
+S1 Graphene $\cdot$ 10\,ms & 407.7\,K & \textbf{404\,K} [381--425] & 94.5\% & 1.0\,K/ms & 0\,$\mu$s & 9.7\,K [5.7--16.6] & 1.1\,K [0.8--1.6] \\
+S2 $\mathrm{MoSe_2}$ $\cdot$ 10\,ms & 532.9\,K & \textbf{548\,K} [514--594] & 94.8\% & 1.8\,K/ms & 9.83\,ms & 71.2\,K [43.9--99.8] & 27.6\,K [15.4--49.5] \\
+S2 $\mathrm{MoSe_2}$ $\cdot$ 300\,$\mu$s & 462.5\,K & \textbf{482\,K} [448--533] & \textbf{66.4\%} & \textbf{70.4\,K/ms} & \textbf{139\,$\mu$s} & \textbf{64.2\,K} [39.6--93.8] & \textbf{26.4\,K} [14.5--47.3] \\
+\midrule
+\textbf{Paired 10\,ms $-$ 300\,$\mu$s (80/80)} & \textbf{$-$70.4\,K} & \textbf{$-$64.4\,K} [48.7--76.8] & --- & --- & \textbf{$\sim$70$\times$ shorter} & \textbf{$-$6.2\,K} [3.4--9.4] & $-$1.3\,K [0.8--2.4] \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4pt}
+\includegraphics[width=0.75\textwidth]{../results/figures/fig0_hero_summary.png}
+\vspace{1pt}
+\captionof{figure}{\textbf{Executive summary of TEAM ONE's Challenge 2.9 analysis.}
+\textbf{(A)} Specimen geometry and competing sub-$\mu$s vs.\ ms thermal clocks.
+\textbf{(B)} Calibrated heating/cooling trajectories on log time for the three mandatory cases.
+\textbf{(C)} Paired 80-draw MC temperature reductions isolating the 33$\times$ pulse-width effect.
+\textbf{(D)} Separated film-side vs.\ rim-contact radial profiles $T(r)$ at 300\,$\mu$s and 10\,ms.
+\textbf{(E)} Drift-registered TEM controls for Movies S1 and S2 across 0\,mW, 8.9\,mW, and frames 76--80 (9.2\,mW).
+\textbf{(F)} Waviks 2D pulse-width $\times$ power operating design map with iso-temperature recovery band.}
+\label{fig:hero}
+\end{figure*}
+
+% ---------- 4. REGISTERED TEM CONTROLS & SE-LOSS CONFOUNDER ----------
+\section{Registered TEM Movie Controls \& Se Loss}
+We downloaded Movies S1 (0.0298\,nm/px) and S2 (0.0592\,nm/px), aligned frames via FFT phase correlation, and quantified periodicity across untreated (0\,mW, frame~0), preceding (8.9\,mW, frame~75), and all five 9.2\,mW frames (76--80) with $\pm 15\,\mathrm{px}$ ROI-shift sensitivity (Fig.~\ref{fig:hero}E):
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{1pt}\setlength{\leftmargin}{11pt}
+\item \textbf{Movie S1 (Graphene):} Clear emergence of edge-on layered order (SNR 10.5 at 0\,mW $\to$ 48.2 at frame~80, \textbf{4.6$\times$} over baseline; 5-frame median \textbf{4.9$\times$}). Local strip line profiling gives fringe spacings [0.77, 0.69, 0.84]\,nm (mean \textbf{0.77\,nm}), while the broader-ROI FFT peaks at \textbf{0.63\,nm} (ribbon curvature vs.\ finite FFT bin width $\Delta k=0.25\,\mathrm{nm}^{-1}$).
+\item \textbf{Movie S2 ($\mathrm{MoSe_2}$):} Untreated frame~0 (0\,mW) \textbf{already} shows a strong lattice FFT peak (SNR = 1122, $d=0.258\,\mathrm{nm}$) from the crystalline $\mathrm{MoSe_2}$ substrate. At 9.2\,mW frame~80, registered SNR is 1550 (\textbf{1.38$\times$} over frame~0; $\pm 15\,\mathrm{px}$ ROI shifts span 1071--2195).
+\end{itemize}
+Furthermore, Liu et al.\ showed that progressive \textbf{selenium loss} across pulse batches drives transient nonstoichiometric $\mathrm{WSe}_x$ intermediates via Ostwald's law of stages.
+Because both movies come from cumulative power staircases (0.6 $\to$ 8.9 $\to$ 9.2\,mW) with unmeasured single-shot Se depletion and pre-existing $\mathrm{MoSe_2}$ crystallinity, staircase FFT peaks alone cannot uniquely separate newly crystallized $\mathrm{WSe_2}$ from the substrate or establish single-pulse kinetics.
+
+% ---------- 5. RECOMMENDATION, DECISIVE TEST & DESIGN MAP ----------
+\section{Recommendation \& Decisive Experiment}
+We recommend testing \textbf{300\,$\mu$s at 9.2\,mW on $\mathrm{MoSe_2}$} as a controlled early-transformation study across \textbf{fresh, randomized suspended holes} with matched electron dose in four arms:
+(1)~\textbf{Sham} (0\,mW),
+(2)~\textbf{Short} (9.2\,mW, 300\,$\mu$s),
+(3)~\textbf{Intermediate} (9.2\,mW, 1\,ms), and
+(4)~\textbf{Published control} (9.2\,mW, 10\,ms).
+
+\textbf{One decisive measurement that could change this recommendation:}
+\emph{Blinded quantification of the change in newly ordered precursor area in registered pre- and post-exposure central-hole TEM images}, using a precursor-specific structural signature (e.g., W-specific Z-contrast, dark-field, moir\'e, or layered edges) separated from bare $\mathrm{MoSe_2}$ periodicity---optionally paired with pre/post EELS or EDS Se:W stoichiometry checks to separate thermal nucleation from single-shot Se loss.
+\textbf{Decision rules:}
+(i)~reproducible new order above sham with reduced coarsening vs.\ 10\,ms $\Rightarrow$ adopt 300\,$\mu$s for nucleation kinetics;
+(ii)~indistinguishable from sham while 10\,ms transforms $\Rightarrow$ test 1\,ms or follow our iso-temperature recovery curve in Fig.~\ref{fig:hero}F ($\sim$11--13\,mW at 300\,$\mu$s);
+(iii)~comparable transformation at both widths $\Rightarrow$ probe $<$100\,$\mu$s pulses.
+
+\vspace{3pt}
+{\sffamily\scriptsize\color{muted}\textbf{Reproducibility:} One command (\texttt{python -m mic3.cli --download-movies}) reproduces all physics, figures, and registered movie controls; \texttt{pytest -q} verifies conservation, convergence, and calibration. Starter CSVs are bundled under \texttt{src/mic3/starter\_data/}; literature priors are logged in \texttt{provenance/PROVENANCE.md}.}
+
+\end{document}

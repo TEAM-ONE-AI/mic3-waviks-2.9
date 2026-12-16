@@ -25,6 +25,6 @@ jobs:
         run: |
           mkdir -p /tmp/empty_data /tmp/smoke_out
           python -m mic3.cli --data-dir /tmp/empty_data --output-dir /tmp/smoke_out --n-samples 12
-          test -f /tmp/smoke_out/report.md
+          test -f /tmp/smoke_out/summary.json
           test -f /tmp/smoke_out/figures/fig0_hero_summary.png
           test -f /tmp/smoke_out/figures/fig5_operating_design_map.png

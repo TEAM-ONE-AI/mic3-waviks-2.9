@@ -10,8 +10,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mic3.data import resolve_starter_file
+from mic3.data import resolve_data_dir, resolve_starter_file
 from mic3.movies import analyze_movies
+from mic3.provenance import ProvenanceRecord, export_markdown, log_provenance
 from mic3.thermal import (
     GeometryParams,
     MaterialParams,
@@ -21,6 +22,7 @@ from mic3.thermal import (
     run_uncertainty_ensemble,
     solve_0d_rc,
     solve_2d_pde,
+    solve_2d_steady_state_center,
     verify_production_solver_checks,
 )
 
@@ -179,3 +181,38 @@ def test_tem_movies_registered_controls_when_present():
     assert 1.0 < mv.s2_frame80_over_frame0_ratio < 2.0
     # Verify S1 shows clear emergence above amorphous 0 mW baseline
     assert mv.s1_frame80_over_frame0_ratio > 3.0
+
+
+def test_cw_leveling_off_vs_300us_transient():
+    """Verify 10 ms reaches ~95% of CW steady state while 300 us remains transient (~66%)."""
+    geom = GeometryParams()
+    mat_cal, _ = calibrate_eels_cw(EELS_CSV, geom, MaterialParams())
+    cw_k = solve_2d_steady_state_center("MoSe2", 9.2, 298.0, True, geom, mat_cal)
+    r_10 = solve_2d_pde("MoSe2", 9.2, 10000.0, 298.0, True, geom, mat_cal)
+    r_300 = solve_2d_pde("MoSe2", 9.2, 300.0, 298.0, True, geom, mat_cal)
+
+    frac_10 = (r_10.t_end_center_k - 298.0) / (cw_k - 298.0)
+    frac_300 = (r_300.t_end_center_k - 298.0) / (cw_k - 298.0)
+    assert 0.90 < frac_10 < 0.99
+    assert 0.55 < frac_300 < 0.78
+
+
+def test_resolve_data_dir_and_provenance_roundtrip(tmp_path: Path, monkeypatch):
+    """Verify environment data-dir override and literature provenance JSONL->Markdown export."""
+    monkeypatch.setenv("MIC3_DATA_DIR", str(tmp_path))
+    assert resolve_data_dir() == tmp_path.resolve()
+
+    jsonl = tmp_path / "provenance.jsonl"
+    md = tmp_path / "PROVENANCE.md"
+    rec = ProvenanceRecord(
+        question="MoSe2 in-plane thermal conductivity at 300 K",
+        citation="Zhang et al., ACS AMI 2015",
+        passage="Suspended monolayer MoSe2 exhibits k = 59 +/- 18 W/mK.",
+        conditions="Suspended 1L MoSe2, 300 K",
+        decision_changed="Set k_mose2_300 = 59 W/mK",
+    )
+    log_provenance(rec, jsonl)
+    export_markdown(jsonl, md)
+    text = md.read_text(encoding="utf-8")
+    assert "Zhang et al., ACS AMI 2015" in text
+    assert "k_mose2_300 = 59 W/mK" in text
