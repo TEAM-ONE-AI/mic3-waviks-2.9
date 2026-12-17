@@ -1,6 +1,7 @@
 PY ?= python
+REPORT = Waviks_Laser_Heating_Report
 
-.PHONY: test run report
+.PHONY: test run figures report
 
 test:
 	pytest -q
@@ -8,5 +9,8 @@ test:
 run:
 	$(PY) -m mic3.cli --download-movies
 
+figures:
+	$(PY) scripts/make_report_figures.py
+
 report:
-	cd report && pdflatex -interaction=nonstopmode summary.tex && pdflatex -interaction=nonstopmode summary.tex
+	cd docs && lualatex -interaction=nonstopmode -jobname=$(REPORT) report.tex && lualatex -interaction=nonstopmode -jobname=$(REPORT) report.tex && rm -f $(REPORT).aux $(REPORT).out
