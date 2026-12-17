@@ -250,8 +250,9 @@ def invert_eels_exciton_a(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
     """Invert Figure S10 monolayer MoSe2 EELS exciton-A energies to temperature [K].
 
-    Uses the O'Donnell-Chen relation with Ross et al. (Nat. Commun. 4, 1474, 2013)
-    parameters for monolayer MoSe2 (S = 1.93, <hw> = 11.6 meV), anchored to the
+    Uses the O'Donnell-Chen relation (Appl. Phys. Lett. 58, 2924, 1991) with the
+    single-layer MoSe2 parameters of Tongay et al. (Nano Lett. 12, 5576, 2012;
+    S = 1.93, <hw> = 11.6 meV), as adopted by Liu et al., anchored to the
     measured 0 mW peak at the 77 K mount temperature.
     """
     df = pd.read_csv(eels_csv)

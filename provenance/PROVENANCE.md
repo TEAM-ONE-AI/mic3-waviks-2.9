@@ -29,3 +29,17 @@ Each entry links a scientific question to the cited paper, relevant passage, app
 - **Evidence Passage:** > Suspended low-stress silicon nitride membranes (50-400 nm) exhibit glass-like, stress-independent thermal conductivity (~2-5 W/(m*K) at 300 K) that increases monotonically with temperature.
 - **Decision Changed:** Set MaterialParams.k_sinx_300=3.5 W/(m*K) (prior 2.5-10 W/mK) with glass-like T^0.35 scaling and Maxwell-Eucken porosity factor in src/mic3/thermal.py.
 - **Recorded:** `2026-12-15T19:23:24.791821+00:00`
+
+## 5. Which O'Donnell-Chen parameters convert the monolayer MoSe2 exciton-A shift (Liu et al. Figure S10 EELS) to temperature?
+- **Citation:** Tongay, S. et al., Nano Lett. 12, 5576-5580 (2012); relation from O'Donnell, K. P. & Chen, X., Appl. Phys. Lett. 58, 2924 (1991); adoption by Liu et al. confirmed in C. Liu, PhD dissertation, Univ. of Tennessee, Sec. 2.5.2 (https://doi.org/10.1021/nl302584w)
+- **Applicable Conditions:** Single-layer MoSe2 photoluminescence vs temperature (Tongay); bare suspended 1L MoSe2 low-loss EELS on a 77 K cryo holder in a Zeiss Libra 200MC (Liu)
+- **Evidence Passage:** > We find that this model fits the temperature dependence of the bandgap well as shown in Figure 3f with Eg0 = 1.64 eV, S = 1.93, and <hw> = 11.6 meV (93 cm-1). [Liu dissertation: 'The values of these parameter adopted from Tongay et al. were fitted into the linear plot of peak position vs. temperature.']
+- **Decision Changed:** invert_eels_exciton_a uses S = 1.93 and <hw> = 11.6 meV (same as Liu et al.). Corrected the earlier attribution to Ross et al., Nat. Commun. 4, 1474 (2013), which reports S = 1.96 and <hw> = 15 meV for X0.
+- **Recorded:** `2026-12-17T17:06:49.141849+00:00`
+
+## 6. Is the reported 5.2 x 3.7 um laser spot the footprint on the tilted specimen?
+- **Citation:** Wu, Y., Liu, C. et al., Microsc. Microanal. 24, 647-656 (2018); C. Liu, PhD dissertation, Univ. of Tennessee, Ch. 5 (https://doi.org/10.1017/S1431927618015465)
+- **Applicable Conditions:** Waviks 785 nm fiber laser delivery system on a Zeiss Libra 200MC (S)TEM; sample tilted ~45 deg (Wu 2018) or 40 deg (Liu 2021)
+- **Evidence Passage:** > wx and wy were experimentally determined to be 3.7 and 5.2 um ... The temperature map exhibits the elliptical irradiation profile on the sample surface caused by the ~45 deg sample tilt with respect to the incident laser beam. [Liu dissertation: 'the unpolarized 3.7 um radius Gaussian laser spot (at 1/e2 irradiance measured at normal incidence and thus slightly elongated due to the tilt)'.]
+- **Decision Changed:** Treat 5.2 and 3.7 um as 1/e2 irradiance radii in the specimen plane (tilt already included), as thermal.py does. 3.7/cos(45 deg) = 5.2 um; at 40 deg the long axis would be 4.8 um.
+- **Recorded:** `2026-12-17T17:06:49.141993+00:00`
