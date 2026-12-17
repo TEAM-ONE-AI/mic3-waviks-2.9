@@ -81,7 +81,7 @@ def main() -> None:
     ens = run_uncertainty_ensemble(eels_csv, geom, MaterialParams(), n_samples=args.n_samples, seed=args.seed)
 
     # ============================================================ FIG 1: thermal model
-    fig, axs = plt.subplots(1, 4, figsize=(7.3, 1.7), gridspec_kw={"wspace": 0.42, "width_ratios": [1, 1.25, 0.8, 1.15]})
+    fig, axs = plt.subplots(1, 4, figsize=(7.3, 1.6), gridspec_kw={"wspace": 0.42, "width_ratios": [1, 1.25, 0.8, 1.15]})
 
     ax = axs[0]
     P = np.array(cal.powers_mw)
@@ -106,7 +106,7 @@ def main() -> None:
     ax.set_ylim(290, 615)
     ax.set_xlabel("time since pulse start (µs)")
     ax.set_ylabel("center temperature (K)")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.79), handlelength=1.0, handletextpad=0.4, labelspacing=0.25, fontsize=5.6)
+    ax.legend(loc="upper left", bbox_to_anchor=(-0.02, 0.81), handlelength=0.8, handletextpad=0.3, labelspacing=0.2, borderpad=0.2, fontsize=5.2)
     panel(ax, "b", "Heating and cooling at 9.2 mW")
 
     ax = axs[2]

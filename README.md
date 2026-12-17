@@ -20,7 +20,7 @@ All cases at 9.2 mW, starting from 298 K. Brackets give the [10th, 90th] percent
 | **MoSe<sub>2</sub>, 300 µs** | **462.5 K** | **482 [448, 533] K** | **66.4%** | **70.4 K/ms** | **0.139 ms** | **64 [40, 94] K** | **26 [15, 47] K** |
 | Paired, 10 ms minus 300 µs | 70.4 K | 64.4 [48.7, 76.8] K | | | about 70 times | 6.2 [3.4, 9.4] K | 1.3 [0.8, 2.4] K |
 
-T(0) is the hole-center temperature at pulse end. ΔT film is hole center minus film edge; ΔT contact is film edge minus the silicon nitride (SiN<sub>x</sub>) rim.
+T(0) is the hole-center temperature at pulse end. 450 K is a reference level, not a measured crystallization onset. ΔT film is hole center minus film edge; ΔT contact is film edge minus the silicon nitride (SiN<sub>x</sub>) rim.
 
 - **Calibration.** The EELS data (bare MoSe<sub>2</sub>, 77 K mount, Figure S10 of Liu et al. 2021) give 16.65 K/mW; the model matches with 16.68 K/mW using one absorbed-power factor, c<sub>cal</sub> = 0.122. Leave-one-power-out root-mean-square error (RMSE) is 31.0 K.
 - **Support versus film.** At 300 µs the SiN<sub>x</sub> rim ends 56 K [41, 70] cooler than at 10 ms. The 2.5 µm suspended film equilibrates in about 0.03 µs, so the in-film drop shrinks by only 6.2 K. Pulse width sets the support temperature, not the profile inside the hole.

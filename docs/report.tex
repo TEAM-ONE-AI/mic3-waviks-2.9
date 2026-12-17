@@ -67,7 +67,7 @@
 \begin{minipage}[b]{0.86\textwidth}
   {\fontsize{7}{8}\monomed\textcolor{inkmuted}{MICROSCOPY HACKATHON 3 · CHALLENGE 2.9 (WAVIKS, INC.) · TEAM ONE}}\par\vspace{5pt}
   {\fontsize{19}{21}\serif Short Pulse, Hot Film: how pulse width changes\\[1pt] laser heating in a transmission electron microscope}\par\vspace{5pt}
-  {\fontsize{10}{12.5}\serifit We calibrate a radial heat model on measured temperatures and ask what a 33 times shorter pulse keeps.}\par\vspace{4pt}
+  {\fontsize{10}{12.5}\serifit We calibrate a radial heat model on EELS temperatures and ask what a 33 times shorter pulse keeps.}\par\vspace{4pt}
   {\fontsize{7.3}{9}\mono\href{https://github.com/TEAM-ONE-AI/mic3-waviks-2.9}{\textcolor{green}{github.com/TEAM-ONE-AI/mic3-waviks-2.9}}}
 \end{minipage}\hfill
 \begin{minipage}[b]{0.11\textwidth}\raggedleft
@@ -77,16 +77,16 @@
 
 \keyresult{%
 {\fontsize{7}{8}\monomed\textcolor{inkmuted}{SUMMARY}}\par\vspace{2pt}
-In situ transmission electron microscopy (TEM) studies crystallize a thin amorphous film with 10\,ms laser pulses. Waviks asks whether a 300\us{} pulse at the same 9.2\,mW would still heat the film enough to be worth testing. We model the suspended film and its silicon nitride (\SiN) support as a nonlinear radial heat-flow problem, calibrate it on published continuous-wave (CW) temperature data, and compare both pulse widths on 80 shared parameter draws. On \MoSe{} the 300\us{} pulse keeps 74\% of the temperature rise and ends 64\,K cooler at the hole center in all 80 draws. These are model predictions: no pulsed temperature measurement exists for this setup.}
+An in situ transmission electron microscopy (TEM) study crystallizes thin amorphous films with 10\,ms laser pulses. We ask whether a 300\us{} pulse at the same 9.2\,mW still heats the film enough to be worth testing. We model heat flow in the suspended film and its silicon nitride (\SiN) support, calibrate it on published continuous-wave (CW) temperatures, and run both widths on the same 80 parameter draws. On monolayer molybdenum diselenide (\MoSe), 300\us{} keeps 74\% of the 10\,ms temperature rise and ends 64\,K cooler at the hole center in all 80 draws. The challenge data contain no pulsed temperature measurement to test these predictions.}
 
 \vspace{4pt}
 \begin{multicols}{2}
 
 % ============================================================ 01
 \sect{01}{Problem}{Why pulse width matters}
-Liu et al.~[1] deposit amorphous tungsten selenide (\WSe) on monolayer graphene (Movie S1) or \MoSe{} (Movie S2). The film spans 2.5\,µm holes (4.5\,µm pitch) in a 200\,nm \SiN{} membrane. A 785\,nm laser with an elliptical Gaussian spot (1/e$^2$ radii 5.2 and 3.7\,µm) crystallizes it in 10\,ms pulses while the microscope images it. The challenge asks how hot the film gets with a 300\us{} pulse at 9.2\,mW, whether temperature levels off, and whether the experiment is worth running.
+Liu et al.~[1] crystallize amorphous tungsten selenide (\WSe) on monolayer graphene (Movie S1) or \MoSe{} (Movie S2) with 10\,ms pulses from a 785\,nm laser while the microscope images it. The film spans 2.5\,µm holes (4.5\,µm pitch) in a 200\,nm \SiN{} membrane, and the elliptical Gaussian spot has 1/e$^2$ radii of 5.2 and 3.7\,µm. The challenge asks how hot the film gets with a 300\us{} pulse at 9.2\,mW, whether its temperature levels off, and whether that test is worth running.
 
-Two time scales compete. The spot is wider than the hole, so 15\% of the beam falls on the suspended film and the rest heats the \SiN{} around it. The film inside the hole equilibrates within 0.03\us{} in our model. The membrane responds far more slowly: at 10\,ms the hole center has reached 95\% of its CW temperature rise. A short pulse could therefore heat the film while leaving the support cool.
+Two time scales compete. The spot is wider than the hole, so only 15\% of the beam falls on the suspended film and the rest heats the surrounding \SiN. In our model the film inside the hole equilibrates within 0.03\us. The membrane responds far more slowly: after 10\,ms the hole center has reached 95\% of its CW temperature rise. A short pulse could therefore heat the film while leaving the support cool.
 
 % ============================================================ 02
 \sect{02}{Method}{A calibrated radial model}
@@ -94,28 +94,38 @@ We solve the axisymmetric heat equation for temperature $T(r,t)$ out to $r = 250
 \begin{equation*}
 C\,\frac{\partial T}{\partial t} = \frac{1}{r}\frac{\partial}{\partial r}\Big(r\,\kappa(T)\,h\,\frac{\partial T}{\partial r}\Big) + q_{\mathrm{laser}} - q_{\mathrm{rad}}.
 \end{equation*}
-Here $C$ is the areal heat capacity, $\kappa(T)$ the temperature-dependent conductivity from published measurements~[2--5] and $h$ the layer thickness. The source $q_{\mathrm{laser}}$ is the azimuthally averaged beam profile times literature absorptances (2.3\% graphene, 5 to 7\% \MoSe, 5\% \WSe). The model adds a contact resistance at the hole rim, two-sided radiation and an effective conductivity for nearby holes.
+Here $C$ is the areal heat capacity, $\kappa(T)$ the temperature-dependent conductivity of each layer~[2--5] and $h$ its thickness. The source $q_{\mathrm{laser}}$ is the azimuthally averaged beam profile times the absorptances in the challenge metadata (graphene 2.3\%, \MoSe{} 5 to 7\%, \WSe{} 5\%). The model adds a rim contact resistance, radiation from both faces and an effective conductivity for neighboring holes.
 
-Temperatures are anchored to electron energy-loss spectroscopy (EELS) data from the same study (Figure S10): bare \MoSe{} on a 77\,K mount under CW light. The exciton-A peak shift, converted with the O'Donnell and Chen relation~[6] and the monolayer \MoSe{} parameters of Tongay et al.~[7] ($S = 1.93$, $\langle\hbar\omega\rangle = 11.6$\,meV), as Liu did~[9], gives 16.6\,K/mW. One calibration factor, $c_{\mathrm{cal}} = 0.122$, scales the absorbed power so that the model matches this slope (FIG.~1a). Leave-one-power-out cross-validation gives a root-mean-square error (RMSE) of 31\,K.
+We anchor temperatures to electron energy-loss spectroscopy (EELS) of bare \MoSe{} on a 77\,K mount under CW light (Figure S10 of~[1]). Heating shifts the A-exciton peak to lower energy. The O'Donnell and Chen relation~[6] with the \MoSe{} parameters of Tongay et al.~[7] ($S = 1.93$, $\langle\hbar\omega\rangle = 11.6$\,meV), also used by Liu~[9], converts this shift to 16.65\,K/mW. One factor, $c_{\mathrm{cal}} = 0.122$, scales the absorbed power so the model reproduces this slope (FIG.~1a). Leave-one-power-out cross-validation gives a root-mean-square error (RMSE) of 31\,K.
 
-For uncertainty we draw 80 parameter sets (absorptances, conductivities, rim conductance, film thickness) and re-fit $c_{\mathrm{cal}}$ for each. Every draw runs both pulse widths, so paired differences cancel shared uncertainty. Zero input power gives zero drift, energy balance closes to $6\times10^{-15}$, a 4 times finer mesh moves the 300\us{} result by 0.02\,K, and a closed-form disk solution is matched to 0.02\%.
+For uncertainty we draw 80 parameter sets (absorptances, conductivities, rim conductance, film thickness) and refit $c_{\mathrm{cal}}$ for each. Both pulse widths run on every draw, so their paired difference cancels the uncertainty they share. Four checks pass: zero power gives zero drift, the relative energy error is $6\times10^{-15}$, a 4 times finer mesh moves the 300\us{} result by 0.02\,K, and the solver matches a closed-form disk solution to 0.02\%.
 
 % ============================================================ 03
 \sect{03}{Result}{Does 300\us{} still heat the film?}
-Yes, to most of the 10\,ms temperature. The 10\,ms pulse ends at 95\% of the CW rise and climbs at 1.8\,K/ms. The 300\us{} pulse stops at 66\% while still climbing at 70\,K/ms (FIG.~1b). Time above 450\,K drops from 9.8\,ms to 0.14\,ms, about 70 times shorter.
+Yes, to most of the 10\,ms temperature. The 10\,ms pulse ends at 95\% of the CW rise and climbs at only 1.8\,K/ms, so it has nearly leveled off. The 300\us{} pulse stops at 66\% while still climbing at 70\,K/ms (FIG.~1b). Time above 450\,K, a reference level rather than a measured crystallization onset, drops about 70 times, from 9.8 to 0.14\,ms.
 
 \keyresult{%
 {\fontsize{7}{8}\monomed\textcolor{inkmuted}{KEY RESULT}}\par\vspace{2pt}
 {\fontsize{11.5}{13.5}\serif 300\us{} keeps 74\% \pr{69\%}{81\%} of the rise; center 64\,K cooler, support rim 56\,K cooler, in 80 of 80 draws}}
 
-The marginal ranges overlap: 448 to 533\,K at 300\us{} and 514 to 594\,K at 10\,ms (10th to 90th percentile). Pairing removes this overlap because both widths share each draw (FIG.~1c). Graphene at 10\,ms ends near 404\,K, below \MoSe{} at either width, because it absorbs less.
+The marginal ranges overlap: 448 to 533\,K at 300\us{} and 514 to 594\,K at 10\,ms (10th to 90th percentile). Pairing removes the overlap: every draw is cooler at 300\us{} (FIG.~1c). Graphene at 10\,ms ends near 404\,K, below \MoSe{} at either width, because it absorbs less (2.3\% against 5 to 7\%).
+
+% ============================================================ 04
+\sect{04}{Gradient}{Does the film stay uniform?}
+No, and pulse width barely changes this. At 300\us{} the film center is 64\,K \pr{40}{94} hotter than the film edge, and the edge is 26\,K \pr{15}{47} hotter than the \SiN{} just outside the rim (FIG.~1d). The shorter pulse lowers the in-film drop by only 6.2\,K \pr{3.4}{9.4}, because the film equilibrates in under a microsecond. Pulse width therefore sets the support temperature, not the profile inside the hole, and post-pulse images should compare the same radial position, such as hole centers.
+
+% ============================================================ 05
+\sect{05}{Movies}{What do the movies show?}
+We register Movies S1 and S2 (0.030 and 0.059\,nm per pixel) by Fourier phase correlation and score periodicity as the signal-to-noise ratio (SNR) of the region's strongest Fourier peak. Controls are the untreated frame (0\,mW), the 8.9\,mW step and all five 9.2\,mW frames; $\pm$15\,px region shifts give the error bars.
+
+On graphene, layered fringes appear with spacings of 0.69 to 0.84\,nm along a line profile (FIG.~2a, b), and periodicity rises 4.6 times from frame 0 to frame 80 (FIG.~2c). On \MoSe{} the untreated frame already shows a strong lattice peak at 0.26\,nm (SNR 1122) from the crystalline substrate, and frame 80 is only 1.4 times higher. Because both movies follow cumulative power staircases, they cannot separate new film order from the substrate or show what a single pulse does.
 
 \end{multicols}
 
 \vspace{2pt}
 \noindent\begin{minipage}{\textwidth}
 \includegraphics[width=\textwidth]{figures/report_fig1_thermal.png}\par\vspace{1pt}
-\figcap{1}{(a) EELS temperature on bare \MoSe{} (circles) and calibrated model (green) against CW power. (b) Hole-center temperature at 9.2\,mW, log time axis; dots mark pulse ends. The 300\us{} curve stops while still rising. (c) End-of-pulse center temperature in 80 paired draws (grey: one draw; black: medians); every line falls. (d) Radial profile at pulse end, nominal parameters; tint: suspended film; dashed line: rim, where the step is the contact jump.}
+\figcap{1}{(a) EELS temperature of bare \MoSe{} (circles) and the calibrated model (line) against CW laser power. (b) Hole-center temperature against time since pulse start at 9.2\,mW, log axis; dots mark pulse ends, the dashed line the \MoSe{} CW steady state. The 300\us{} curve stops while still rising. (c) End-of-pulse center temperature in 80 paired draws (grey: one draw; black: medians); every line falls. (d) Temperature at pulse end against distance from the hole center, nominal parameters; tint: suspended film; dashed: rim, where the step is the contact jump. Both widths give a similar in-film drop (55 and 49\,K).}
 \end{minipage}
 \vspace{3pt}
 
@@ -133,44 +143,21 @@ Paired, 10\,ms minus 300\us & 70\,K & 64 \pr{49}{77}\,K & & & & 6.2 \pr{3.4}{9.4
 \bottomrule
 \end{tabular}\par}
 \vspace{2pt}
-{\fontsize{7.3}{9}\selectfont{\mono TABLE 1}\hspace{5pt}\textcolor{inkmuted}{Draws: median [10th, 90th percentile] over 80 parameter draws. CW rise: share of the CW rise reached at pulse end. $\Delta T$ film: hole center minus film edge; $\Delta T$ contact: film edge minus \SiN{} rim. \MoSe{} draw medians exceed nominal by 15 to 20\,K, likely from the \SiN{} conductivity prior.}\par}
-\vspace{2pt}
-
-\begin{multicols}{2}
-% ============================================================ 04
-\sect{04}{Gradient}{Does the film stay uniform?}
-No, and pulse width barely changes this. At 300\us{} the film center is 64\,K \pr{40}{94} hotter than the film edge, and the edge is 26\,K \pr{15}{47} hotter than the \SiN{} just outside the rim (FIG.~1d). The shorter pulse lowers the in-film drop by only 6.2\,K \pr{3.4}{9.4} because the film equilibrates in under a microsecond.
-
-Pulse width therefore sets the support temperature, not the profile inside the hole, so post-pulse images should compare the same radial position, such as hole centers. Thermal strain is about 0.04\%; buckling or defocus would need a mechanical model with film prestress.
-
-% ============================================================ 05
-\columnbreak
-\sect{05}{Movies}{What do the movies show?}
-We download Movies S1 and S2 (0.030 and 0.059\,nm per pixel), register frames by Fourier phase correlation and score periodicity as the signal-to-noise ratio (SNR) of the region's Fourier peak. Controls are the untreated frame (0\,mW), the preceding 8.9\,mW step and all five 9.2\,mW frames.
-
-On graphene, layered fringes appear with line-profile spacings of 0.69 to 0.84\,nm (FIG.~2a, b). The region's Fourier peak sits at 0.63\,nm; its 0.28\,nm$^{-1}$ gap to the 0.77\,nm mean slightly exceeds one Fourier bin (0.25\,nm$^{-1}$) and may reflect curved ribbons. Periodicity rises 4.6 times from frame 0 to frame 80 (FIG.~2c).
-
-On \MoSe{} the untreated frame already shows a strong lattice peak (SNR 1122 at 0.26\,nm) from the crystalline substrate, and frame 80 is only 1.4 times higher. Both movies follow cumulative power staircases, so they cannot separate new film order from substrate or show what one pulse does.
-
-\end{multicols}
-
-\vspace{2pt}
-\noindent\includegraphics[width=\textwidth]{figures/report_fig2_movies_map.png}\par\vspace{1pt}
-\figcap{2}{(a) Drift-registered region of Movie S1 (graphene), 9.2\,mW, frame 80; scale bar 1\,nm; green line: profile in (b). (b) Intensity along that line; dots: detected fringes. (c) Fourier-peak SNR relative to frame 0, log axis; bars: $\pm$15\,px region shifts. S1 at 9.2\,mW: 3.0 to 5.2 times; S2: at most 2.1 times. (d) Modelled end-of-pulse center temperature on \MoSe{}, nominal parameters; contours 400 to 700\,K; dashed: power that reproduces the 10\,ms peak (533\,K).}
+{\fontsize{7.3}{9}\selectfont{\mono TABLE 1}\hspace{5pt}\textcolor{inkmuted}{T(0): hole-center temperature at pulse end. Draws: median [10th, 90th percentile] of 80 draws. CW rise: share of the CW rise reached. $\Delta T$ film: center minus film edge; $\Delta T$ contact: film edge minus \SiN{} rim. Draw medians exceed nominal because the \SiN{} conductivity prior has median 5\,W\,m$^{-1}$K$^{-1}$, above the nominal 3.5, and higher values raise the recalibrated temperature.}\par}
 \vspace{2pt}
 
 \begin{multicols}{2}
 % ============================================================ 06
-\sect{06}{Outlook}{What to test next}
-We recommend testing 300\us{} at 9.2\,mW on \MoSe{} in four arms (sham at 0\,mW, 300\us, 1\,ms, 10\,ms) on fresh randomized holes with matched electron dose. The readout is a blinded count of newly ordered precursor area before and after a single pulse. Fringes alone cannot give it, because the \MoSe{} lattice is periodic before any pulse. High-angle annular dark-field (HAADF) Z-contrast or the W EELS signal, both available on the laser-equipped Zeiss Libra 200MC~[9], would mark the precursor.
+\sect{06}{Outlook}{Limits and next steps}
+We recommend testing 300\us{} at 9.2\,mW on \MoSe{} in four arms (sham at 0\,mW, 300\us, 1\,ms, 10\,ms) on fresh, randomly assigned holes with matched electron dose. The readout is a blinded measurement of newly ordered precursor area before and after one pulse. Lattice fringes cannot give it, because the \MoSe{} substrate is periodic before any pulse. High-angle annular dark-field (HAADF) Z-contrast or the tungsten EELS signal can, and the laser-equipped Zeiss Libra 200MC offers both~[9].
 
 New order above sham means 300\us{} suffices. If 300\us{} matches sham while 10\,ms transforms, the design map (FIG.~2d) gives the power that restores the 10\,ms peak: 13.1\,mW at the nearest grid point (251\us), or 11.4 to 13.6\,mW across the \SiN{} conductivity range. If both widths transform, pulses below 100\us{} are next.
 
-Every temperature rests on one CW calibration, taken on bare \MoSe{} at 77\,K and applied to coated films pulsed from 298\,K. Changing $c_{\mathrm{cal}}$ by $\pm$20\% moves the 300\us{} center from 428 to 498\,K. Because $c_{\mathrm{cal}} = 0.122$, the uncalibrated optics overpredict heating about eightfold, and the responsible loss (transmission, alignment, absorptance or support conductance) is unknown.
+Every temperature rests on one CW calibration of bare \MoSe{} at 77\,K, applied to coated films pulsed from 298\,K. A $\pm$20\% change in $c_{\mathrm{cal}}$ moves the 300\us{} center from 428 to 498\,K. Because $c_{\mathrm{cal}} = 0.122$, the uncalibrated optics overpredict heating about eightfold, and we cannot tell which loss (transmission, alignment, absorptance or support conductance) causes this.
 
-The spot radii already include the elongation from a ${\sim}45°$ sample tilt~[8, 9]; the 40° value (4.8\,µm long axis) moves the recalibrated 300\us{} center by 2.3\,K. The model treats neighbouring holes as porosity and holds composition fixed, although Liu measured Se/W changes under the laser~[9].
+The model treats neighboring holes as porosity and holds composition fixed, although Liu reports Se/W changes under the laser~[9]. Tilt matters little: the spot radii already include a ${\sim}45°$ tilt~[8, 9], and the study's 40° moves the 300\us{} center by 2.3\,K.
 
-EELS on this instrument cannot resolve temperature within a 300\us{} pulse, because the Libra has no pulsed cathode~[8]. A CW EELS series on a \WSe-coated \MoSe{} film from a 298\,K mount would instead test the calibration transfer behind every number here, and measuring power at the specimen plane would separate optical from thermal losses.
+On a live instrument, EELS cannot resolve temperature within a 300\us{} pulse, because this microscope has no pulsed electron source~[8]. A CW EELS series on a \WSe-coated \MoSe{} film from a 298\,K mount would instead test the calibration transfer, and measuring laser power at the specimen plane would separate optical from thermal losses.
 
 \vspace{4pt}
 {\fontsize{7}{8.6}\selectfont\color{inkmuted}%
@@ -186,5 +173,11 @@ EELS on this instrument cannot resolve temperature within a 300\us{} pulse, beca
 [9] C.~Liu, PhD thesis, Univ.\ of Tennessee (2021).\par}
 
 \end{multicols}
+
+
+\vspace{2pt}
+\noindent\includegraphics[width=\textwidth]{figures/report_fig2_movies_map.png}\par\vspace{1pt}
+\figcap{2}{(a) Drift-registered region of Movie S1 (graphene) at 9.2\,mW, frame 80; scale bar 1\,nm; the green line marks the profile in (b). (b) Intensity along that line; dots mark detected fringes. (c) Fourier-peak SNR relative to frame 0, log axis; bars: $\pm$15\,px region shifts. Graphene rises 3.0 to 5.2 times at 9.2\,mW; \MoSe{} stays within 2.1 times. (d) Modeled end-of-pulse center temperature on \MoSe{} against pulse width (log axis) and power, nominal parameters; contours 400 to 700\,K; dashed: power that reproduces the 10\,ms peak (533\,K).}
+\vspace{2pt}
 
 \end{document}
